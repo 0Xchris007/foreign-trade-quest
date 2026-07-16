@@ -1,6 +1,6 @@
 {
   "id": "foreign-trade-beginner",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "locale": "zh-CN",
   "title": "外贸从入门到实战",
   "subtitle": "Foreign Trade Quest",
@@ -31,6 +31,170 @@
       "window": "0-15 天",
       "focus": "先跑通一笔订单的完整链路",
       "summary": "理解外贸不是英语和找客户，而是产品、市场、客户、报价、交付、收款、售后的完整闭环。",
+      "learningLoop": true,
+      "knowledgeCards": [
+        {
+          "id": "transaction-chain",
+          "title": "外贸是一条交易链",
+          "concept": "成交不是终点，安全交付并收回货款才算完成一笔交易。",
+          "example": "客户接受报价后，还要经历 PI、收款、生产、验货、出货、清关和售后。",
+          "misconception": "只把找客户和英语沟通当成外贸的全部。"
+        },
+        {
+          "id": "roles-and-flow",
+          "title": "看懂角色与三条流",
+          "concept": "每笔订单同时存在货物流、资金流和单据流，参与者承担不同责任。",
+          "example": "买卖双方之外，还可能涉及货代、承运人、报关行、银行和保险公司。",
+          "misconception": "认为货物发出以后，卖方就不再需要跟进。"
+        },
+        {
+          "id": "incoterms-boundary",
+          "title": "贸易术语是责任边界",
+          "concept": "EXW、FOB、CIF 等术语决定费用、风险和操作责任在哪里转移。",
+          "example": "CIF 包含到目的港的成本和保险，但通常不代表卖方负责进口清关。",
+          "misconception": "把 CIF 理解成卖方承担从工厂到客户仓库的一切责任。"
+        },
+        {
+          "id": "payment-risk",
+          "title": "付款方式决定收款风险",
+          "concept": "付款节点、买方信用和单据控制共同决定卖方能否安全收款。",
+          "example": "新客户采用定金加发货前付清余款，通常比赊销更利于卖方控制风险。",
+          "misconception": "看到大订单就接受长账期或先发货后付款。"
+        },
+        {
+          "id": "documents-consistency",
+          "title": "单据必须相互一致",
+          "concept": "合同、PI、发票、装箱单和提单中的主体、品名、数量与金额需要一致。",
+          "example": "品名或数量不一致，可能造成收款、报关或清关问题。",
+          "misconception": "把单据当成发货后再补的行政工作。"
+        }
+      ],
+      "scenario": {
+        "title": "德国进口商的首笔询价",
+        "background": "一家德国进口商询问 1000 件太阳能壁灯，要求 CIF Hamburg、CE/RoHS、20 天交货，并提出 30% 定金、70% 到港后付款。你第一次与这家公司合作。",
+        "facts": [
+          "客户尚未确认功率、尺寸、包装和说明书语言",
+          "你还没有核实客户公司和付款信用",
+          "工厂常规生产周期为 25 天",
+          "现有认证只覆盖部分型号"
+        ],
+        "questions": [
+          {
+            "id": "first-action",
+            "question": "收到这封询价后，第一步最合理的动作是什么？",
+            "options": ["马上报最低 CIF 价格", "先确认规格、包装、认证型号、交期和付款节点", "先承诺 20 天交货再与工厂沟通"],
+            "answer": 1,
+            "correctExplanation": "先补齐影响成本、合规和交付的信息，再给出可执行报价。",
+            "incorrectExplanation": "信息不足时直接报价或承诺交期，容易造成漏算成本、认证不符和违约。"
+          },
+          {
+            "id": "largest-risk",
+            "question": "当前最需要主动暴露并确认的风险组合是什么？",
+            "options": ["网站颜色和产品图片", "认证覆盖、生产周期和到港后付款", "客户是否喜欢视频会议"],
+            "answer": 1,
+            "correctExplanation": "认证、交期和尾款节点都会直接影响是否能交付和安全收款。",
+            "incorrectExplanation": "优先判断会影响合规、交付和资金安全的事项，而不是次要沟通偏好。"
+          },
+          {
+            "id": "payment-choice",
+            "question": "在没有长期合作记录的情况下，哪种处理更稳妥？",
+            "options": ["接受 70% 到港后付款以争取订单", "核实客户后协商定金，并在发货前收齐或采用可控的银行工具", "不要定金，生产完成后再讨论付款"],
+            "answer": 1,
+            "correctExplanation": "新客户应先核实身份和信用，并把关键货权与尾款节点控制在可接受范围内。",
+            "incorrectExplanation": "大订单不能替代信用核实。到港后付款会让卖方在货物离境后失去主动权。"
+          }
+        ]
+      },
+      "assessment": {
+        "title": "交易链路能力测验",
+        "passingScore": 80,
+        "questions": [
+          {
+            "id": "system-core",
+            "question": "判断一笔外贸订单是否真正完成，最完整的标准是什么？",
+            "options": ["客户回复邮件", "完成安全交付、收款与必要售后", "产品已经生产完成"],
+            "answer": 1,
+            "correctExplanation": "订单闭环必须同时考虑交付、收款和售后。",
+            "incorrectExplanation": "邮件回复或生产完成都只是交易链中的一个节点。"
+          },
+          {
+            "id": "three-flows",
+            "question": "货物流、资金流和单据流为什么要一起管理？",
+            "options": ["三者不一致可能导致收款、报关或清关问题", "为了让文件数量更多", "只有银行需要这些信息"],
+            "answer": 0,
+            "correctExplanation": "三条流相互验证，共同决定交易能否顺利完成。",
+            "incorrectExplanation": "它们不是独立的行政工作，任何一条失配都可能阻断交易。"
+          },
+          {
+            "id": "cif-boundary",
+            "question": "关于 CIF，哪项理解更准确？",
+            "options": ["卖方负责把货送到买方仓库", "买方不需要处理进口清关", "卖方承担约定目的港前的成本与保险，但责任仍应按术语边界判断"],
+            "answer": 2,
+            "correctExplanation": "CIF 不是门到门全包，必须继续确认进口清关和目的港费用。",
+            "incorrectExplanation": "不要把 CIF 等同于卖方承担所有目的国责任。"
+          },
+          {
+            "id": "pi-role",
+            "question": "PI 在订单推进中的主要作用是什么？",
+            "options": ["记录产品、金额、贸易术语、付款和交期等交易条件", "替代所有出口单据", "证明客户一定会付款"],
+            "answer": 0,
+            "correctExplanation": "PI 用于确认交易条件并支持付款安排，但不能替代后续全部单据。",
+            "incorrectExplanation": "PI 不是付款保证，也不是所有出口文件的替代品。"
+          },
+          {
+            "id": "seller-risk",
+            "question": "对陌生买家，哪种条件通常给卖方带来更高风险？",
+            "options": ["合理定金，余款发货前付清", "100% 发货后 60 天付款", "小额样品先付款"],
+            "answer": 1,
+            "correctExplanation": "发货后长账期意味着卖方先失去货物控制，再等待买方付款。",
+            "incorrectExplanation": "比较付款发生在货权转移之前还是之后，是判断风险的关键。"
+          },
+          {
+            "id": "quote-before",
+            "question": "正式报价前，哪组信息最值得优先确认？",
+            "options": ["客户头像、时区和社交媒体", "规格、数量、包装、认证、交期和贸易术语", "客户公司成立年份即可"],
+            "answer": 1,
+            "correctExplanation": "这些信息会直接改变成本、合规要求和交付承诺。",
+            "incorrectExplanation": "报价前要优先补齐会改变产品、成本和责任边界的信息。"
+          },
+          {
+            "id": "document-check",
+            "question": "出货前发现装箱单数量与商业发票不一致，应如何处理？",
+            "options": ["先出货，客户发现后再改", "只修改金额较小的文件", "暂停并核对实际货物及全部相关单据"],
+            "answer": 2,
+            "correctExplanation": "先核实真实货物，再保持相关单据一致，避免后续报关和清关风险。",
+            "incorrectExplanation": "单据不一致不能带着问题进入出货环节。"
+          },
+          {
+            "id": "expert-thinking",
+            "question": "面对一个看起来很大的新客户订单，专家最先关注什么？",
+            "options": ["能否立刻发朋友圈", "订单金额是否足够大", "客户真实性、利润、交付能力和收款风险是否形成闭环"],
+            "answer": 2,
+            "correctExplanation": "专家会把机会放进完整交易系统中评估，而不是只看订单金额。",
+            "incorrectExplanation": "订单越大，错误承诺、资金占用和信用风险也可能越大。"
+          }
+        ]
+      },
+      "rubric": {
+        "title": "订单流程图自评",
+        "dimensions": [
+          { "id": "complete-chain", "label": "链路完整", "description": "从产品和客户一直写到交付、收款、售后与复购。", "required": true },
+          { "id": "responsibility", "label": "责任明确", "description": "关键节点写明买卖双方或服务商的责任。", "required": true },
+          { "id": "money-and-docs", "label": "资金与单据", "description": "标出付款节点、关键单据和相互核对关系。", "required": true },
+          { "id": "risk-actions", "label": "风险有动作", "description": "至少写出三项风险以及对应的确认或控制动作。", "required": true }
+        ]
+      },
+      "challenge": {
+        "title": "独立挑战：拆解一笔新订单",
+        "prompt": "不查看知识卡，为一笔“1000 件产品、首次合作、客户要求 CIF 和到港后付尾款”的订单写出推进顺序，并说明至少三项风险及处理动作。",
+        "minimumCharacters": 120,
+        "criteria": [
+          { "id": "sequence", "label": "写出了从需求确认到售后的完整顺序", "required": true },
+          { "id": "payment", "label": "说明了付款和客户信用风险", "required": true },
+          { "id": "delivery", "label": "说明了认证、交期或物流风险", "required": true },
+          { "id": "actions", "label": "每项风险都有具体控制动作", "required": true }
+        ]
+      },
       "outputTitle": "外贸订单流程图",
       "outputTemplate": "我的外贸订单流程图\n\n1. 产品选择：\n2. 市场分析：\n3. 客户开发：\n4. 询盘沟通：\n5. 报价：\n6. 样品：\n7. PI/合同：\n8. 收款：\n9. 生产：\n10. 验货：\n11. 出货：\n12. 清关：\n13. 售后：\n14. 复购：\n\n本关我最容易忽视的风险：",
       "tasks": [

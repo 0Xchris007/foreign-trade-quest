@@ -106,9 +106,39 @@
               </button>
             </div>
             <textarea id="outputNote" spellcheck="false"></textarea>
+            <div class="rubric-block" id="rubricBlock" hidden>
+              <div class="subsection-head">
+                <div>
+                  <p class="eyebrow">能力验收</p>
+                  <h4 id="rubricTitle">产出自评</h4>
+                </div>
+                <span class="badge muted" id="rubricState">待检查</span>
+              </div>
+              <div class="rubric-list" id="rubricList"></div>
+            </div>
           </article>
 
-          <article class="quest-panel quiz-panel">
+          <article class="quest-panel learning-loop-panel" id="learningLoopPanel" hidden>
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">第一关学习闭环</p>
+                <h3>从理解到独立完成</h3>
+              </div>
+              <span class="badge muted" id="loopProgress">0/7</span>
+            </div>
+
+            <div class="learning-tabs" role="tablist" aria-label="学习闭环">
+              <button class="learning-tab active" type="button" data-learning-view="knowledge">知识卡</button>
+              <button class="learning-tab" type="button" data-learning-view="scenario">情境训练</button>
+              <button class="learning-tab" type="button" data-learning-view="assessment">关卡测验</button>
+              <button class="learning-tab" type="button" data-learning-view="challenge">独立挑战</button>
+              <button class="learning-tab" type="button" data-learning-view="review" id="reviewTabLabel">复习中心</button>
+            </div>
+
+            <div class="learning-loop-body" id="learningLoopBody"></div>
+          </article>
+
+          <article class="quest-panel quiz-panel" id="simpleQuizPanel">
             <div class="panel-head">
               <div>
                 <p class="eyebrow">关卡小测</p>
