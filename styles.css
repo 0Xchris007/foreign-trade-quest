@@ -470,9 +470,416 @@ button {
   line-height: 1.65;
 }
 
+.rubric-block {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.subsection-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.subsection-head h4,
+.knowledge-item h4,
+.scenario-intro h4,
+.training-question h4,
+.challenge-intro h4,
+.review-heading h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.rubric-list,
+.challenge-criteria {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.rubric-item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid #ece4d8;
+}
+
+.rubric-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+}
+
+.rubric-item strong,
+.rubric-item small {
+  display: block;
+}
+
+.rubric-item strong {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.rubric-item small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .quiz-panel,
+.learning-loop-panel,
 .toolkit-panel {
   grid-column: 1 / -1;
+}
+
+.learning-tabs {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+
+.learning-tab {
+  min-height: 46px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.learning-tab:hover,
+.learning-tab.active {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+
+.learning-loop-body {
+  min-height: 280px;
+}
+
+.loop-summary {
+  min-height: 78px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.loop-summary span,
+.assessment-summary span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.loop-summary strong,
+.assessment-summary strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 24px;
+}
+
+.loop-summary p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.knowledge-item {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.knowledge-item.completed {
+  background: linear-gradient(90deg, rgba(215, 239, 234, 0.44), transparent 68%);
+}
+
+.knowledge-heading {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.knowledge-index {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-weight: 800;
+}
+
+.knowledge-concept {
+  margin: 14px 0 0 48px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.knowledge-context {
+  margin: 14px 0 0 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.knowledge-context > div {
+  padding-top: 10px;
+  border-top: 2px solid #e7dfd2;
+}
+
+.knowledge-context span,
+.review-source,
+.question-number,
+.character-count {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.knowledge-context p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.secondary-button,
+.text-button {
+  min-height: 40px;
+  border: 1px solid #d9d0c3;
+  border-radius: 8px;
+  padding: 0 13px;
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.secondary-button:hover,
+.text-button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.text-button {
+  margin-top: 16px;
+  border-color: transparent;
+  padding-left: 0;
+}
+
+.scenario-intro,
+.challenge-intro,
+.review-heading {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.scenario-intro > p:last-of-type,
+.challenge-intro > p:last-child {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.scenario-intro ul {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.training-question {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.training-question h4 {
+  margin-top: 7px;
+}
+
+.training-options {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.training-option {
+  min-height: 64px;
+  border: 1px solid #e2d8ca;
+  border-radius: 8px;
+  padding: 11px;
+  background: #fffaf2;
+  color: var(--ink);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.training-option:hover,
+.training-option.selected {
+  border-color: var(--teal);
+}
+
+.training-option.correct {
+  border-color: var(--leaf);
+  background: #f2f7ee;
+}
+
+.training-option.wrong {
+  border-color: var(--coral);
+  background: #fff2ec;
+}
+
+.answer-explanation {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--line);
+  background: #fffaf2;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.answer-explanation.correct {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.answer-explanation.wrong {
+  border-color: var(--coral);
+  color: #8f3f2c;
+}
+
+.assessment-summary {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.assessment-summary > div {
+  min-height: 64px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--teal);
+  background: #fffaf2;
+}
+
+.assessment-nav {
+  padding-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.challenge-answer-label {
+  display: block;
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.challenge-answer {
+  margin-top: 8px;
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  border: 1px solid #e2d8ca;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fffaf2;
+  color: var(--ink);
+  line-height: 1.65;
+}
+
+.character-count {
+  margin-top: 6px;
+  text-align: right;
+}
+
+.review-list {
+  display: grid;
+}
+
+.review-row {
+  min-height: 88px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+
+.review-row strong,
+.review-row small {
+  display: block;
+}
+
+.review-row strong {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.review-row small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.empty-learning-state {
+  min-height: 230px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-learning-state svg {
+  width: 34px;
+  height: 34px;
+  color: var(--teal);
+}
+
+.empty-learning-state span,
+.mastered-count {
+  font-size: 12px;
+}
+
+.mastered-count {
+  color: var(--leaf);
 }
 
 .quiz-options {
@@ -751,7 +1158,8 @@ button {
 
   .content-grid,
   .quiz-options,
-  .requirement-list {
+  .requirement-list,
+  .training-options {
     grid-template-columns: 1fr;
   }
 
@@ -805,5 +1213,29 @@ button {
 
   .setup-grid .full-width {
     grid-column: auto;
+  }
+
+  .learning-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loop-summary,
+  .knowledge-context,
+  .assessment-summary,
+  .review-row {
+    grid-template-columns: 1fr;
+  }
+
+  .knowledge-heading {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .knowledge-heading .secondary-button {
+    grid-column: 1 / -1;
+  }
+
+  .knowledge-concept,
+  .knowledge-context {
+    margin-left: 0;
   }
 }

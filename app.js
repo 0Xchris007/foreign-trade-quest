@@ -1,10 +1,13 @@
 import {
+  answerReview,
   createBackup,
   getOverallStats,
+  getReviewItems,
   getStageProgress,
   isStageUnlocked,
   migrateState,
   restoreBackup,
+  scheduleReview,
   validateCourse,
 } from "./src/learning-engine.js";
 
@@ -16,6 +19,9 @@ let course;
 let state;
 let activeStage;
 let activeTool = "product";
+let activeLearningView = "knowledge";
+let assessmentCursor = 0;
+let activeReviewKey = null;
 let toastTimer;
 
 const els = {
@@ -36,6 +42,15 @@ const els = {
   taskList: document.querySelector("#taskList"),
   outputTitle: document.querySelector("#outputTitle"),
   outputNote: document.querySelector("#outputNote"),
+  rubricBlock: document.querySelector("#rubricBlock"),
+  rubricTitle: document.querySelector("#rubricTitle"),
+  rubricState: document.querySelector("#rubricState"),
+  rubricList: document.querySelector("#rubricList"),
+  learningLoopPanel: document.querySelector("#learningLoopPanel"),
+  learningLoopBody: document.querySelector("#learningLoopBody"),
+  loopProgress: document.querySelector("#loopProgress"),
+  reviewTabLabel: document.querySelector("#reviewTabLabel"),
+  simpleQuizPanel: document.querySelector("#simpleQuizPanel"),
   quizQuestion: document.querySelector("#quizQuestion"),
   quizOptions: document.querySelector("#quizOptions"),
   quizState: document.querySelector("#quizState"),
@@ -76,7 +91,11 @@ async function init() {
 
 function loadState() {
   const current = parseStoredState(storageKey);
-  if (current) return migrateState(current, course);
+  if (current) {
+    const migrated = migrateState(current, course);
+    localStorage.setItem(storageKey, JSON.stringify(migrated));
+    return migrated;
+  }
 
   const legacy = parseStoredState(legacyStorageKey);
   const migrated = migrateState(legacy, course);
@@ -159,6 +178,9 @@ function renderNav() {
     `;
     button.addEventListener("click", () => {
       activeStage = stage.id;
+      activeLearningView = "knowledge";
+      assessmentCursor = 0;
+      activeReviewKey = null;
       saveState();
       render();
     });
@@ -181,27 +203,46 @@ function renderStage() {
   els.stageBadge.textContent = `第 ${stageIndex + 1} 关`;
   els.stageSummary.textContent = stage.summary;
   els.stageProgressBar.style.width = `${progress.percent}%`;
-  els.stagePassState.textContent = progress.passed ? "已通关" : "进行中";
-  els.stagePassState.className = `badge ${progress.passed ? "" : "muted"}`;
+  setStagePassState(progress);
   els.outputTitle.textContent = stage.outputTitle;
   els.outputNote.value = state.notes[stage.id] ?? stage.outputTemplate;
   els.quizQuestion.textContent = stage.quiz.question;
 
   renderRequirements(stage, progress);
   renderTasks(stage);
-  renderQuiz(stage);
+  renderRubric(stage, progress);
+
+  if (stage.learningLoop) {
+    els.learningLoopPanel.hidden = false;
+    els.simpleQuizPanel.hidden = true;
+    renderLearningLoop(stage, progress);
+  } else {
+    els.learningLoopPanel.hidden = true;
+    els.simpleQuizPanel.hidden = false;
+    renderQuiz(stage);
+  }
 }
 
 function renderRequirements(stage, progress) {
-  const items = [
-    {
-      label: `任务达到 ${progress.requiredTaskPercent}%`,
-      detail: `${progress.completedTasks}/${progress.taskTotal}`,
-      done: progress.requirements.tasks,
-    },
-    { label: "完成本关产出", detail: stage.outputTitle, done: progress.requirements.artifact },
-    { label: "通过关卡小测", detail: progress.quizPassed ? "已通过" : "待通过", done: progress.requirements.quiz },
-  ];
+  const items = progress.enhanced
+    ? [
+        { label: "完成知识卡", detail: `${progress.completedKnowledge}/${progress.knowledgeTotal}`, done: progress.requirements.knowledge },
+        { label: "通过情境训练", detail: `${progress.scenarioCorrect}/${progress.scenarioTotal}`, done: progress.requirements.scenario },
+        { label: `任务达到 ${progress.requiredTaskPercent}%`, detail: `${progress.completedTasks}/${progress.taskTotal}`, done: progress.requirements.tasks },
+        { label: "完成本关产出", detail: stage.outputTitle, done: progress.requirements.artifact },
+        { label: "通过产出自评", detail: progress.rubricCompleted ? "已通过" : "待检查", done: progress.requirements.rubric },
+        { label: "测验达到 80%", detail: `${progress.assessmentScore}%`, done: progress.requirements.assessment },
+        { label: "完成独立挑战", detail: progress.challengeCompleted ? "已完成" : "待完成", done: progress.requirements.challenge },
+      ]
+    : [
+        {
+          label: `任务达到 ${progress.requiredTaskPercent}%`,
+          detail: `${progress.completedTasks}/${progress.taskTotal}`,
+          done: progress.requirements.tasks,
+        },
+        { label: "完成本关产出", detail: stage.outputTitle, done: progress.requirements.artifact },
+        { label: "通过关卡小测", detail: progress.quizPassed ? "已通过" : "待通过", done: progress.requirements.quiz },
+      ];
 
   els.requirementList.innerHTML = items
     .map(
@@ -213,6 +254,12 @@ function renderRequirements(stage, progress) {
       `,
     )
     .join("");
+}
+
+function setStagePassState(progress) {
+  const label = progress.passed ? "已掌握" : progress.grandfathered ? "历史通关" : "进行中";
+  els.stagePassState.textContent = label;
+  els.stagePassState.className = `badge ${progress.passed ? "" : "muted"}`;
 }
 
 function renderTasks(stage) {
@@ -236,6 +283,375 @@ function renderTasks(stage) {
     });
     els.taskList.appendChild(label);
   });
+}
+
+function renderRubric(stage, progress) {
+  if (!stage.rubric) {
+    els.rubricBlock.hidden = true;
+    return;
+  }
+
+  els.rubricBlock.hidden = false;
+  els.rubricTitle.textContent = stage.rubric.title;
+  els.rubricState.textContent = progress.rubricCompleted ? "已通过" : "待检查";
+  els.rubricState.className = `badge ${progress.rubricCompleted ? "" : "muted"}`;
+  els.rubricList.innerHTML = stage.rubric.dimensions
+    .map((dimension) => {
+      const key = `${stage.id}.${dimension.id}`;
+      return `
+        <label class="rubric-item">
+          <input type="checkbox" data-rubric="${escapeHtml(dimension.id)}" ${state.rubric[key] ? "checked" : ""} />
+          <span><strong>${escapeHtml(dimension.label)}</strong><small>${escapeHtml(dimension.description)}</small></span>
+        </label>
+      `;
+    })
+    .join("");
+
+  els.rubricList.querySelectorAll("[data-rubric]").forEach((input) => {
+    input.addEventListener("change", () => {
+      state.rubric[`${stage.id}.${input.dataset.rubric}`] = input.checked;
+      saveState();
+      render();
+    });
+  });
+}
+
+function renderLearningLoop(stage, progress) {
+  const tabs = document.querySelectorAll("[data-learning-view]");
+  tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.learningView === activeLearningView));
+  const completed = Object.values(progress.requirements).filter(Boolean).length;
+  els.loopProgress.textContent = `${completed}/${Object.keys(progress.requirements).length}`;
+
+  const stageReviews = getReviewItems(state).filter((item) => item.stageId === stage.id && !item.mastered);
+  els.reviewTabLabel.textContent = stageReviews.length ? `复习中心 ${stageReviews.length}` : "复习中心";
+
+  if (activeLearningView === "scenario") renderScenario(stage);
+  else if (activeLearningView === "assessment") renderAssessment(stage, progress);
+  else if (activeLearningView === "challenge") renderChallenge(stage);
+  else if (activeLearningView === "review") renderReviewCenter(stage);
+  else renderKnowledgeCards(stage, progress);
+
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function renderKnowledgeCards(stage, progress) {
+  els.learningLoopBody.innerHTML = `
+    <div class="loop-summary">
+      <div><span>知识卡进度</span><strong>${progress.completedKnowledge}/${progress.knowledgeTotal}</strong></div>
+      <p>理解交易链、责任边界、付款风险和单据关系后，再进入情境判断。</p>
+    </div>
+    <div class="knowledge-list">
+      ${stage.knowledgeCards
+        .map((card, index) => {
+          const key = `${stage.id}.${card.id}`;
+          const completed = Boolean(state.knowledge[key]);
+          return `
+            <section class="knowledge-item ${completed ? "completed" : ""}">
+              <div class="knowledge-heading">
+                <span class="knowledge-index">${index + 1}</span>
+                <div><p class="eyebrow">核心概念</p><h4>${escapeHtml(card.title)}</h4></div>
+                <button class="secondary-button" type="button" data-knowledge="${escapeHtml(card.id)}">
+                  <i data-lucide="${completed ? "check" : "circle"}"></i>
+                  <span>${completed ? "已理解" : "标记已理解"}</span>
+                </button>
+              </div>
+              <p class="knowledge-concept">${escapeHtml(card.concept)}</p>
+              <div class="knowledge-context">
+                <div><span>业务例子</span><p>${escapeHtml(card.example)}</p></div>
+                <div><span>常见误区</span><p>${escapeHtml(card.misconception)}</p></div>
+              </div>
+            </section>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+
+  els.learningLoopBody.querySelectorAll("[data-knowledge]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = `${stage.id}.${button.dataset.knowledge}`;
+      state.knowledge[key] = !state.knowledge[key];
+      saveState();
+      render();
+    });
+  });
+}
+
+function renderScenario(stage) {
+  const scenario = stage.scenario;
+  els.learningLoopBody.innerHTML = `
+    <div class="scenario-intro">
+      <p class="eyebrow">真实情境</p>
+      <h4>${escapeHtml(scenario.title)}</h4>
+      <p>${escapeHtml(scenario.background)}</p>
+      <ul>${scenario.facts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join("")}</ul>
+    </div>
+    <div class="scenario-questions">
+      ${scenario.questions
+        .map((question, questionIndex) => {
+          const key = `${stage.id}.${question.id}`;
+          const selected = state.scenario[key];
+          const answered = selected !== undefined;
+          const correct = selected === question.answer;
+          return `
+            <section class="training-question">
+              <div class="question-number">判断 ${questionIndex + 1}/${scenario.questions.length}</div>
+              <h4>${escapeHtml(question.question)}</h4>
+              <div class="training-options">
+                ${question.options
+                  .map(
+                    (option, optionIndex) => `
+                      <button class="training-option ${selected === optionIndex ? "selected" : ""} ${
+                        answered && optionIndex === question.answer ? "correct" : ""
+                      } ${answered && selected === optionIndex && !correct ? "wrong" : ""}" type="button"
+                        data-scenario-question="${escapeHtml(question.id)}" data-option="${optionIndex}">
+                        ${escapeHtml(option)}
+                      </button>
+                    `,
+                  )
+                  .join("")}
+              </div>
+              ${
+                answered
+                  ? `<p class="answer-explanation ${correct ? "correct" : "wrong"}">${escapeHtml(
+                      correct ? question.correctExplanation : question.incorrectExplanation,
+                    )}</p>`
+                  : ""
+              }
+            </section>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+
+  els.learningLoopBody.querySelectorAll("[data-scenario-question]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const question = scenario.questions.find((item) => item.id === button.dataset.scenarioQuestion);
+      const selectedAnswer = Number(button.dataset.option);
+      state.scenario[`${stage.id}.${question.id}`] = selectedAnswer;
+      if (selectedAnswer !== question.answer) {
+        scheduleReview(state, { stageId: stage.id, source: "scenario", questionId: question.id, selectedAnswer });
+      }
+      saveState();
+      render();
+    });
+  });
+}
+
+function renderAssessment(stage, progress) {
+  const questions = stage.assessment.questions;
+  assessmentCursor = Math.max(0, Math.min(assessmentCursor, questions.length - 1));
+  const question = questions[assessmentCursor];
+  const key = `${stage.id}.${question.id}`;
+  const selected = state.assessment[key];
+  const answered = selected !== undefined;
+  const correct = selected === question.answer;
+
+  els.learningLoopBody.innerHTML = `
+    <div class="assessment-summary">
+      <div><span>已作答</span><strong>${progress.assessmentAnswered}/${progress.assessmentTotal}</strong></div>
+      <div><span>当前得分</span><strong>${progress.assessmentScore}%</strong></div>
+      <div><span>通关要求</span><strong>${progress.requiredAssessmentScore}%</strong></div>
+    </div>
+    <section class="training-question assessment-question">
+      <div class="question-number">题目 ${assessmentCursor + 1}/${questions.length}</div>
+      <h4>${escapeHtml(question.question)}</h4>
+      <div class="training-options">
+        ${question.options
+          .map(
+            (option, optionIndex) => `
+              <button class="training-option ${selected === optionIndex ? "selected" : ""} ${
+                answered && optionIndex === question.answer ? "correct" : ""
+              } ${answered && selected === optionIndex && !correct ? "wrong" : ""}" type="button"
+                data-assessment-option="${optionIndex}">${escapeHtml(option)}</button>
+            `,
+          )
+          .join("")}
+      </div>
+      ${
+        answered
+          ? `<p class="answer-explanation ${correct ? "correct" : "wrong"}">${escapeHtml(
+              correct ? question.correctExplanation : question.incorrectExplanation,
+            )}</p>`
+          : ""
+      }
+    </section>
+    <div class="assessment-nav">
+      <button class="secondary-button" type="button" data-assessment-nav="previous" ${assessmentCursor === 0 ? "disabled" : ""}>
+        <i data-lucide="arrow-left"></i><span>上一题</span>
+      </button>
+      <button class="secondary-button" type="button" data-assessment-nav="next" ${assessmentCursor === questions.length - 1 ? "disabled" : ""}>
+        <span>下一题</span><i data-lucide="arrow-right"></i>
+      </button>
+    </div>
+  `;
+
+  els.learningLoopBody.querySelectorAll("[data-assessment-option]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const selectedAnswer = Number(button.dataset.assessmentOption);
+      state.assessment[key] = selectedAnswer;
+      if (selectedAnswer !== question.answer) {
+        scheduleReview(state, { stageId: stage.id, source: "assessment", questionId: question.id, selectedAnswer });
+      }
+      saveState();
+      render();
+    });
+  });
+
+  els.learningLoopBody.querySelectorAll("[data-assessment-nav]").forEach((button) => {
+    button.addEventListener("click", () => {
+      assessmentCursor += button.dataset.assessmentNav === "next" ? 1 : -1;
+      renderLearningLoop(stage, getStageProgress(stage, state));
+    });
+  });
+}
+
+function renderChallenge(stage) {
+  if (!state.challenge[stage.id]) state.challenge[stage.id] = { answer: "", checks: {} };
+  const record = state.challenge[stage.id];
+  const challenge = stage.challenge;
+  const answerLength = String(record.answer || "").trim().length;
+
+  els.learningLoopBody.innerHTML = `
+    <div class="challenge-intro">
+      <p class="eyebrow">减少提示</p>
+      <h4>${escapeHtml(challenge.title)}</h4>
+      <p>${escapeHtml(challenge.prompt)}</p>
+    </div>
+    <label class="challenge-answer-label" for="challengeAnswer">我的独立回答</label>
+    <textarea class="challenge-answer" id="challengeAnswer" spellcheck="false">${escapeHtml(record.answer || "")}</textarea>
+    <div class="character-count" id="challengeCharacterCount">${answerLength}/${challenge.minimumCharacters} 字</div>
+    <div class="challenge-criteria">
+      ${challenge.criteria
+        .map(
+          (criterion) => `
+            <label class="rubric-item">
+              <input type="checkbox" data-challenge-check="${escapeHtml(criterion.id)}" ${record.checks?.[criterion.id] ? "checked" : ""} />
+              <span><strong>${escapeHtml(criterion.label)}</strong></span>
+            </label>
+          `,
+        )
+        .join("")}
+    </div>
+  `;
+
+  const answer = els.learningLoopBody.querySelector("#challengeAnswer");
+  answer.addEventListener("input", () => {
+    record.answer = answer.value;
+    saveState();
+    els.learningLoopBody.querySelector("#challengeCharacterCount").textContent = `${answer.value.trim().length}/${challenge.minimumCharacters} 字`;
+    refreshStageProgress(stage);
+  });
+
+  els.learningLoopBody.querySelectorAll("[data-challenge-check]").forEach((input) => {
+    input.addEventListener("change", () => {
+      record.checks[input.dataset.challengeCheck] = input.checked;
+      saveState();
+      render();
+    });
+  });
+}
+
+function renderReviewCenter(stage) {
+  const items = getReviewItems(state).filter((item) => item.stageId === stage.id);
+  const activeItem = items.find((item) => item.key === activeReviewKey && !item.mastered);
+
+  if (activeItem) {
+    const question = resolveReviewQuestion(stage, activeItem);
+    els.learningLoopBody.innerHTML = `
+      <div class="review-heading"><p class="eyebrow">间隔复习</p><h4>${escapeHtml(question.question)}</h4></div>
+      <div class="training-options">
+        ${question.options
+          .map(
+            (option, optionIndex) => `<button class="training-option" type="button" data-review-option="${optionIndex}">${escapeHtml(option)}</button>`,
+          )
+          .join("")}
+      </div>
+      <button class="text-button" type="button" data-review-back><i data-lucide="arrow-left"></i><span>返回错题列表</span></button>
+    `;
+
+    els.learningLoopBody.querySelectorAll("[data-review-option]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const correct = Number(button.dataset.reviewOption) === question.answer;
+        const updated = answerReview(state, activeItem.key, correct);
+        saveState();
+        activeReviewKey = null;
+        const message = correct
+          ? updated.mastered
+            ? "这道题已完成四轮复习"
+            : `回答正确，下次复习：${formatReviewDate(updated.dueAt)}`
+          : "回答错误，明天再次复习";
+        showToast(message);
+        render();
+      });
+    });
+    els.learningLoopBody.querySelector("[data-review-back]").addEventListener("click", () => {
+      activeReviewKey = null;
+      renderLearningLoop(stage, getStageProgress(stage, state));
+    });
+    return;
+  }
+
+  const activeItems = items.filter((item) => !item.mastered);
+  const masteredCount = items.filter((item) => item.mastered).length;
+  els.learningLoopBody.innerHTML = `
+    <div class="loop-summary">
+      <div><span>待复习</span><strong>${activeItems.length}</strong></div>
+      <p>答错的情境题和测验题会按照第 1、3、7、14 天出现。</p>
+    </div>
+    ${
+      activeItems.length
+        ? `<div class="review-list">${activeItems
+            .map((item) => {
+              const question = resolveReviewQuestion(stage, item);
+              return `
+                <div class="review-row">
+                  <div>
+                    <span class="review-source">${item.source === "scenario" ? "情境训练" : "关卡测验"}</span>
+                    <strong>${escapeHtml(question.question)}</strong>
+                    <small>${item.due ? "已到复习时间" : `下次复习：${formatReviewDate(item.dueAt)}`}</small>
+                  </div>
+                  <button class="secondary-button" type="button" data-review-start="${escapeHtml(item.key)}">现在复习</button>
+                </div>
+              `;
+            })
+            .join("")}</div>`
+        : `<div class="empty-learning-state"><i data-lucide="book-check"></i><strong>暂时没有待复习错题</strong><span>情境题或测验答错后会自动加入。</span></div>`
+    }
+    ${masteredCount ? `<p class="mastered-count">已完成四轮复习：${masteredCount} 题</p>` : ""}
+  `;
+
+  els.learningLoopBody.querySelectorAll("[data-review-start]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeReviewKey = button.dataset.reviewStart;
+      renderLearningLoop(stage, getStageProgress(stage, state));
+    });
+  });
+}
+
+function resolveReviewQuestion(stage, item) {
+  const collection = item.source === "scenario" ? stage.scenario.questions : stage.assessment.questions;
+  return collection.find((question) => question.id === item.questionId);
+}
+
+function formatReviewDate(value) {
+  if (!value) return "已掌握";
+  return new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" }).format(new Date(value));
+}
+
+function refreshStageProgress(stage) {
+  const progress = getStageProgress(stage, state);
+  els.stageProgressBar.style.width = `${progress.percent}%`;
+  setStagePassState(progress);
+  renderRequirements(stage, progress);
+  renderNav();
+  renderStats();
+  if (stage.learningLoop) {
+    const completed = Object.values(progress.requirements).filter(Boolean).length;
+    els.loopProgress.textContent = `${completed}/${Object.keys(progress.requirements).length}`;
+  }
+  if (window.lucide) window.lucide.createIcons();
 }
 
 function renderQuiz(stage) {
@@ -349,18 +765,18 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll("[data-learning-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeLearningView = button.dataset.learningView;
+      activeReviewKey = null;
+      renderLearningLoop(stageById(activeStage), getStageProgress(stageById(activeStage), state));
+    });
+  });
+
   els.outputNote.addEventListener("input", () => {
     state.notes[activeStage] = els.outputNote.value;
     saveState();
-    const stage = stageById(activeStage);
-    const progress = getStageProgress(stage, state);
-    els.stageProgressBar.style.width = `${progress.percent}%`;
-    els.stagePassState.textContent = progress.passed ? "已通关" : "进行中";
-    els.stagePassState.className = `badge ${progress.passed ? "" : "muted"}`;
-    renderRequirements(stage, progress);
-    renderNav();
-    renderStats();
-    if (window.lucide) window.lucide.createIcons();
+    refreshStageProgress(stageById(activeStage));
   });
 
   document.querySelector("#copyOutputButton").addEventListener("click", async () => {
@@ -444,6 +860,9 @@ function resetProgress() {
   localStorage.removeItem(storageKey);
   state = migrateState(null, course);
   activeStage = course.stages[0].id;
+  activeLearningView = "knowledge";
+  assessmentCursor = 0;
+  activeReviewKey = null;
   saveState();
   render();
   openSetup();
