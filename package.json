@@ -1,0 +1,11 @@
+{
+  "name": "foreign-trade-quest",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python -m http.server 4173 --bind 127.0.0.1",
+    "validate:content": "node scripts/validate-content.mjs",
+    "test": "node --check app.js && node --check src/learning-engine.js && node scripts/validate-content.mjs && node --test"
+  }
+}

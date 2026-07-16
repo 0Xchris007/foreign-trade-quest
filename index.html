@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>外贸闯关学习</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">FT</div>
+          <div>
+            <p class="eyebrow" id="brandSubtitle">Foreign Trade Quest</p>
+            <h1 id="brandTitle">外贸闯关学习</h1>
+          </div>
+        </div>
+
+        <nav class="level-nav" id="levelNav" aria-label="学习关卡"></nav>
+
+        <div class="side-panel">
+          <p class="panel-label">今日专注</p>
+          <strong id="focusTitle">认知地图</strong>
+          <span id="focusMeta">先跑通一笔订单的完整链路</span>
+        </div>
+
+        <p class="course-pack" id="coursePackName">正在加载课程包...</p>
+      </aside>
+
+      <main class="workspace">
+        <section class="hero">
+          <img src="./assets/trade-learning-hero.png" alt="外贸学习工作台" />
+          <div class="hero-content">
+            <p class="eyebrow">Beginner to Operator</p>
+            <h2>把外贸学成一套可执行的交易系统</h2>
+            <p>
+              按产品、市场、客户、成交、交付、复购逐关推进。每一关都留下一个实际产出。
+            </p>
+          </div>
+        </section>
+
+        <section class="status-band" aria-label="学习进度">
+          <div>
+            <span>总进度</span>
+            <strong id="totalProgress">0%</strong>
+          </div>
+          <div>
+            <span>已完成任务</span>
+            <strong id="doneTasks">0</strong>
+          </div>
+          <div>
+            <span>当前等级</span>
+            <strong id="rankName">新手上路</strong>
+          </div>
+          <div class="status-actions">
+            <button class="icon-button" id="settingsButton" type="button" aria-label="学习设置" title="学习设置">
+              <i data-lucide="settings-2"></i>
+            </button>
+            <button class="icon-button" id="importButton" type="button" aria-label="导入学习记录" title="导入学习记录">
+              <i data-lucide="upload"></i>
+            </button>
+            <button class="icon-button" id="exportButton" type="button" aria-label="导出学习记录" title="导出学习记录">
+              <i data-lucide="download"></i>
+            </button>
+            <button class="icon-button" id="resetButton" type="button" aria-label="重置进度" title="重置进度">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+        </section>
+
+        <section class="app-error" id="appError" hidden></section>
+
+        <section class="content-grid">
+          <article class="quest-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow" id="stageWindow">0-15 天</p>
+                <h3 id="stageTitle">认知地图</h3>
+              </div>
+              <div class="badge-group">
+                <span class="badge muted" id="stagePassState">进行中</span>
+                <span class="badge" id="stageBadge">第 1 关</span>
+              </div>
+            </div>
+
+            <p class="stage-summary" id="stageSummary"></p>
+
+            <div class="progress-track" aria-label="当前关卡进度">
+              <span id="stageProgressBar"></span>
+            </div>
+
+            <div class="requirement-list" id="requirementList" aria-label="通关条件"></div>
+
+            <div class="task-list" id="taskList"></div>
+          </article>
+
+          <article class="quest-panel output-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">本关产出</p>
+                <h3 id="outputTitle">外贸订单流程图</h3>
+              </div>
+              <button class="icon-button" id="copyOutputButton" type="button" aria-label="复制产出模板" title="复制产出模板">
+                <i data-lucide="copy"></i>
+              </button>
+            </div>
+            <textarea id="outputNote" spellcheck="false"></textarea>
+          </article>
+
+          <article class="quest-panel quiz-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">关卡小测</p>
+                <h3 id="quizQuestion">外贸的核心是什么？</h3>
+              </div>
+              <span class="badge muted" id="quizState">未作答</span>
+            </div>
+            <div class="quiz-options" id="quizOptions"></div>
+            <p class="quiz-feedback muted" id="quizFeedback">选择答案后，这里会解释判断依据。</p>
+          </article>
+
+          <article class="quest-panel toolkit-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">行动工具</p>
+                <h3>学习资产库</h3>
+              </div>
+            </div>
+            <div class="tool-tabs" role="tablist" aria-label="资产库">
+              <button class="tool-tab active" type="button" data-tool="product">产品</button>
+              <button class="tool-tab" type="button" data-tool="market">市场</button>
+              <button class="tool-tab" type="button" data-tool="customer">客户</button>
+            </div>
+            <div id="toolBody"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="setup-dialog" id="setupDialog">
+      <form id="setupForm">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">学习设置</p>
+            <h2>围绕一个真实产品开始</h2>
+          </div>
+          <button class="icon-button compact" type="button" aria-label="关闭设置" title="关闭设置" onclick="this.closest('dialog').close()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <p class="dialog-copy">后续市场、客户和报价练习都会围绕你选择的产品展开。</p>
+
+        <div class="setup-grid">
+          <label>
+            <span>学习目标</span>
+            <select id="setupGoal" required></select>
+          </label>
+          <label>
+            <span>每天学习时间</span>
+            <select id="setupMinutes" required></select>
+          </label>
+          <label>
+            <span>练习产品</span>
+            <input id="setupProduct" placeholder="例如：太阳能壁灯" required />
+          </label>
+          <label>
+            <span>目标市场</span>
+            <input id="setupMarket" placeholder="例如：德国" required />
+          </label>
+          <label class="full-width">
+            <span>目标客户类型</span>
+            <select id="setupCustomerType" required></select>
+          </label>
+        </div>
+
+        <button class="primary-button dialog-submit" type="submit">
+          <i data-lucide="compass"></i>
+          <span>保存并开始学习</span>
+        </button>
+      </form>
+    </dialog>
+
+    <input id="importInput" type="file" accept="application/json,.json" hidden />
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

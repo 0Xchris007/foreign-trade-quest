@@ -1,0 +1,144 @@
+{
+  "id": "foreign-trade-beginner",
+  "version": "0.2.0",
+  "locale": "zh-CN",
+  "title": "外贸从入门到实战",
+  "subtitle": "Foreign Trade Quest",
+  "description": "围绕一个真实产品，逐步建立产品、市场、客户、成交与系统运营能力。",
+  "onboarding": {
+    "goals": ["建立完整外贸认知", "找到潜在客户", "提升询盘转化", "搭建个人业务系统"],
+    "dailyMinutes": [20, 30, 45, 60],
+    "customerTypes": ["进口商", "经销商", "品牌商", "工程商", "工厂客户", "暂不确定"]
+  },
+  "toolSchemas": {
+    "product": {
+      "labels": ["产品名称", "客户顾虑", "差异化"],
+      "empty": "还没有产品记录"
+    },
+    "market": {
+      "labels": ["国家/地区", "机会", "风险"],
+      "empty": "还没有市场记录"
+    },
+    "customer": {
+      "labels": ["客户公司", "客户类型", "下一步动作"],
+      "empty": "还没有客户记录"
+    }
+  },
+  "stages": [
+    {
+      "id": "map",
+      "title": "认知地图",
+      "window": "0-15 天",
+      "focus": "先跑通一笔订单的完整链路",
+      "summary": "理解外贸不是英语和找客户，而是产品、市场、客户、报价、交付、收款、售后的完整闭环。",
+      "outputTitle": "外贸订单流程图",
+      "outputTemplate": "我的外贸订单流程图\n\n1. 产品选择：\n2. 市场分析：\n3. 客户开发：\n4. 询盘沟通：\n5. 报价：\n6. 样品：\n7. PI/合同：\n8. 收款：\n9. 生产：\n10. 验货：\n11. 出货：\n12. 清关：\n13. 售后：\n14. 复购：\n\n本关我最容易忽视的风险：",
+      "tasks": [
+        { "id": "flow", "title": "画出一笔订单的完整流程", "detail": "从产品选择写到复购，不要只写找客户。" },
+        { "id": "terms", "title": "整理 15 个基础术语", "detail": "EXW、FOB、CIF、MOQ、HS Code、PI、BL 等。" },
+        { "id": "payments", "title": "对比 5 种付款方式", "detail": "标注哪种对卖家更安全，哪种风险更高。" },
+        { "id": "models", "title": "区分 B2B 与 B2C", "detail": "写出它们的客户、渠道、交付和售后差异。" }
+      ],
+      "quiz": {
+        "question": "外贸新手最应该先建立什么？",
+        "options": ["大量英文短句", "完整交易链路意识", "最低报价技巧"],
+        "answer": 1,
+        "correctExplanation": "正确。外贸是一条跨国交易链路，任何一个环节失控都可能影响利润和收款。",
+        "incorrectExplanation": "先看完整交易链路。英语和报价都是工具，但不能代替对产品、交付、收款与风险的系统理解。"
+      },
+      "unlockRule": { "taskPercent": 75, "quizRequired": true, "artifactRequired": true, "minimumArtifactCharacters": 80 }
+    },
+    {
+      "id": "product",
+      "title": "产品研究",
+      "window": "15-30 天",
+      "focus": "绑定一个具体产品做深",
+      "summary": "产品是外贸的地基。你要知道它卖给谁、为什么买、看重什么参数、需要什么认证。",
+      "outputTitle": "产品研究表",
+      "outputTemplate": "我的产品研究表\n\n产品名称：\n目标客户类型：\n主要出口国家：\n常见规格参数：\n客户核心顾虑：\n常见认证要求：\n包装与运输注意点：\n主要竞争对手：\n价格区间：\n我的差异化：",
+      "tasks": [
+        { "id": "select", "title": "选择 1 个主攻产品", "detail": "不要一开始做太多品类。" },
+        { "id": "competitors", "title": "找到 5 个同行网站", "detail": "看他们如何展示产品、参数、案例和认证。" },
+        { "id": "faq", "title": "整理 10 个客户常问问题", "detail": "围绕规格、价格、交期、认证、售后。" },
+        { "id": "markets", "title": "列出 3 个重点国家", "detail": "用需求、购买力、竞争、物流、认证来判断。" }
+      ],
+      "quiz": {
+        "question": "为什么外贸学习要绑定具体产品？",
+        "options": ["可以减少客户跟进", "方便背更多术语", "否则知识会悬空"],
+        "answer": 2,
+        "correctExplanation": "正确。只有绑定具体产品，参数、认证、物流、客户问题和报价才能形成真实判断。",
+        "incorrectExplanation": "产品是练习载体。没有具体产品，市场、客户、认证和报价知识很难落到真实工作。"
+      },
+      "unlockRule": { "taskPercent": 75, "quizRequired": true, "artifactRequired": true, "minimumArtifactCharacters": 70 }
+    },
+    {
+      "id": "customer",
+      "title": "客户开发",
+      "window": "30-60 天",
+      "focus": "建立自己的潜在客户名单",
+      "summary": "客户开发不是找外国人，而是找到合适采购角色：进口商、经销商、工程商、工厂客户或品牌商。",
+      "outputTitle": "客户开发表",
+      "outputTemplate": "我的客户开发表\n\n客户公司名：\n国家：\n网站：\n客户类型：\n联系人：\n职位：\n邮箱：\nWhatsApp：\n主营产品：\n可能需求：\n跟进状态：\n下一步动作：",
+      "tasks": [
+        { "id": "companies", "title": "找到 30 个潜在客户", "detail": "优先找有网站、有产品线、有采购可能的公司。" },
+        { "id": "contacts", "title": "找到 20 个相关联系人", "detail": "采购、老板、销售经理、工程负责人都可能有价值。" },
+        { "id": "email", "title": "写 1 封开发信", "detail": "简短、具体、围绕客户可能关心的问题。" },
+        { "id": "grading", "title": "建立客户分级规则", "detail": "A 类高匹配，B 类可跟进，C 类低优先级。" }
+      ],
+      "quiz": {
+        "question": "客户开发的第一目标是什么？",
+        "options": ["找到合适采购角色", "群发越多越好", "马上要求客户下单"],
+        "answer": 0,
+        "correctExplanation": "正确。公司是否匹配、联系人是否影响采购，决定了开发动作是否值得继续。",
+        "incorrectExplanation": "开发量不是唯一目标。先找到匹配公司和有影响力的采购角色，才有可能进入有效沟通。"
+      },
+      "unlockRule": { "taskPercent": 75, "quizRequired": true, "artifactRequired": true, "minimumArtifactCharacters": 60 }
+    },
+    {
+      "id": "conversion",
+      "title": "询盘转化",
+      "window": "60-90 天",
+      "focus": "把询盘推进到样品和付款",
+      "summary": "客户问价不是终点。你要判断客户质量、问清需求、设计报价，并用跟进建立信任。",
+      "outputTitle": "询盘转化话术",
+      "outputTemplate": "我的询盘转化话术\n\n需求确认问题：\n1.\n2.\n3.\n\n报价结构：\n产品：\n规格：\n数量：\n贸易术语：\n付款方式：\n交期：\n报价有效期：\n\n砍价回应：\n\n未回复跟进：\n\n推动样品单：",
+      "tasks": [
+        { "id": "questions", "title": "整理 8 个需求确认问题", "detail": "规格、用途、数量、市场、包装、认证、交期、付款。" },
+        { "id": "quote", "title": "做 1 份报价模板", "detail": "包含价格、MOQ、交期、付款、贸易术语、有效期。" },
+        { "id": "followups", "title": "写 3 条跟进消息", "detail": "分别用于报价后、未回复、推动样品。" },
+        { "id": "negotiation", "title": "设计 1 个砍价回应", "detail": "解释价值，而不是只降价。" }
+      ],
+      "quiz": {
+        "question": "客户一问价格，高手通常会先做什么？",
+        "options": ["马上报最低价", "问清需求再报价", "让客户自己看目录"],
+        "answer": 1,
+        "correctExplanation": "正确。规格、数量、市场和交付条件不同，价格和风险也不同。",
+        "incorrectExplanation": "报价前应先确认需求。信息不足时直接报最低价，容易损失利润或造成错误承诺。"
+      },
+      "unlockRule": { "taskPercent": 75, "quizRequired": true, "artifactRequired": true, "minimumArtifactCharacters": 80 }
+    },
+    {
+      "id": "system",
+      "title": "系统运营",
+      "window": "90 天以后",
+      "focus": "把个人动作变成业务系统",
+      "summary": "当你有产品资料库、FAQ、报价模板、客户分级、跟进节奏和复购机制，外贸才开始稳定增长。",
+      "outputTitle": "外贸业务系统清单",
+      "outputTemplate": "我的外贸业务系统清单\n\n产品资料库：\nFAQ 话术库：\n报价模板：\n客户分级表：\n跟进 SOP：\n广告素材库：\n市场分析表：\n竞品资料库：\n成交案例库：\n售后问题库：\n复购提醒机制：",
+      "tasks": [
+        { "id": "product-library", "title": "建立产品资料库", "detail": "参数、图片、视频、认证、案例、包装。" },
+        { "id": "faq-library", "title": "建立 FAQ 话术库", "detail": "把客户反复问的问题沉淀下来。" },
+        { "id": "repeat", "title": "建立复购提醒机制", "detail": "按产品消耗周期和客户采购习惯提醒。" },
+        { "id": "review", "title": "复盘 1 条完整链路", "detail": "从线索来源一直复盘到成交或流失原因。" }
+      ],
+      "quiz": {
+        "question": "外贸系统化运营最核心的价值是什么？",
+        "options": ["减少产品研究", "让经验可复用", "让页面更好看"],
+        "answer": 1,
+        "correctExplanation": "正确。系统化的价值是让有效做法能够稳定重复、交接和持续优化。",
+        "incorrectExplanation": "系统化不是增加表格，而是把经过验证的经验沉淀为可重复执行的流程。"
+      },
+      "unlockRule": { "taskPercent": 75, "quizRequired": true, "artifactRequired": true, "minimumArtifactCharacters": 70 }
+    }
+  ]
+}
